@@ -232,6 +232,7 @@ Environment variables. The bridge reads them at start; with systemd, put them in
 | `WHATSAPP_BRIDGE_DIR` | current directory | Directory holding this bridge's `store/` (one per account) |
 | `WHATSAPP_PAIR_PHONE` | unset | Link with a code entered on the phone (number with country code) instead of the QR code |
 | `WHATSAPP_DEVICE_NAME` | `whatsmeow` | Name shown under Linked devices (max 50 characters); only applies when linking |
+| `WHATSAPP_DEVICE_PLATFORM` | unknown | Platform, and so the icon, shown under Linked devices: `chrome`, `firefox`, `safari`, `edge`, `desktop`, ... (any whatsmeow `DeviceProps` platform name); only applies when linking |
 | `WHATSAPP_HISTORY_DAYS` | phone default (~1 year) | Days of history to request when linking; ignored once linked |
 | `WHATSAPP_AUTO_DOWNLOAD` | on | `0`/`false`/`off` stops downloading new media on arrival |
 | `WHATSAPP_AUTO_DOWNLOAD_MAX_VIDEO_MB` | `25` | Largest video downloaded automatically |
@@ -477,7 +478,7 @@ Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Unread counts** start from the phone's snapshot at linking; messages received while the bridge was stopped are not counted. **Calls** are recorded only while it runs; it never answers them and only declines 1:1 calls.
 - **Channels** are read on demand, not stored. **Labels** exist on WhatsApp Business accounts only.
 - A direct chat addressed by a LID whose phone number the bridge has not learned yet stays a separate chat until it learns the mapping; the send allowlist matches such chats only by the form it knows.
-- `WHATSAPP_DEVICE_NAME` and `WHATSAPP_HISTORY_DAYS` only apply when linking; log out (`POST /api/logout`) and link again to change them.
+- `WHATSAPP_DEVICE_NAME`, `WHATSAPP_DEVICE_PLATFORM` and `WHATSAPP_HISTORY_DAYS` only apply when linking; log out (`POST /api/logout`) and link again to change them.
 - A linked device may have to be re-linked after about 20 days without use.
 
 ## Credits

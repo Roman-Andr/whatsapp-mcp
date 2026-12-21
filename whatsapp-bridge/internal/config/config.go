@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	waCompanionReg "go.mau.fi/whatsmeow/proto/waCompanionReg"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -31,9 +32,13 @@ type Config struct {
 	// store/api_token.
 	Token string
 
-	PairPhone   string // WHATSAPP_PAIR_PHONE, without spaces and "+"
-	DeviceName  string // WHATSAPP_DEVICE_NAME, trimmed
-	HistoryDays int    // WHATSAPP_HISTORY_DAYS, 0 for whatsmeow's default
+	PairPhone  string // WHATSAPP_PAIR_PHONE, without spaces and "+"
+	DeviceName string // WHATSAPP_DEVICE_NAME, trimmed
+	// DevicePlatform is WHATSAPP_DEVICE_PLATFORM upper-cased (CHROME,
+	// DESKTOP, ...), the icon shown under Linked devices; empty for the
+	// default.
+	DevicePlatform string
+	HistoryDays    int // WHATSAPP_HISTORY_DAYS, 0 for whatsmeow's default
 
 	AutoDownload AutoDownload
 	Presence     bool // WHATSAPP_PRESENCE
@@ -108,7 +113,7 @@ func Load(getenv func(string) string) (*Config, error) {
 	// The order is the order the bridge has always checked them in, so the
 	// first error stays the same.
 	steps := []func(*Config) error{
-		l.history, l.deviceName, l.sendAllowlist, l.readAllowlist, l.rateLimit,
+		l.history, l.deviceName, l.devicePlatform, l.sendAllowlist, l.readAllowlist, l.rateLimit,
 		l.welcomes, l.autoDownload, l.mediaRoots, l.webhook,
 	}
 	for _, step := range steps {
@@ -160,6 +165,21 @@ func (l loader) deviceName(c *Config) error {
 		return fmt.Errorf("WHATSAPP_DEVICE_NAME is longer than %d characters", MaxDeviceNameLen)
 	}
 	c.DeviceName = name
+	return nil
+}
+
+// devicePlatform is WHATSAPP_DEVICE_PLATFORM, the platform (and so the icon)
+// shown under Linked devices: a whatsmeow DeviceProps platform name such as
+// chrome, firefox, safari, edge or desktop.
+func (l loader) devicePlatform(c *Config) error {
+	name := strings.ToUpper(strings.TrimSpace(l.getenv("WHATSAPP_DEVICE_PLATFORM")))
+	if name == "" {
+		return nil
+	}
+	if _, ok := waCompanionReg.DeviceProps_PlatformType_value[name]; !ok {
+		return fmt.Errorf("WHATSAPP_DEVICE_PLATFORM %q is not a known platform (chrome, firefox, safari, edge, desktop, ...)", name)
+	}
+	c.DevicePlatform = name
 	return nil
 }
 

@@ -3,6 +3,8 @@ package wa
 import (
 	"errors"
 
+	waCompanionReg "go.mau.fi/whatsmeow/proto/waCompanionReg"
+
 	wastore "go.mau.fi/whatsmeow/store"
 )
 
@@ -31,4 +33,14 @@ func ApplyDeviceProps(historyDays int, deviceName string) error {
 		wastore.DeviceProps.Os = new(deviceName)
 	}
 	return nil
+}
+
+// ApplyDevicePlatform sets the platform a new pairing announces
+// (WHATSAPP_DEVICE_PLATFORM), which picks the icon under Linked devices;
+// empty leaves whatsmeow's default. Like ApplyDeviceProps it changes a
+// global and only matters for a new pairing.
+func ApplyDevicePlatform(platform string) {
+	if v, ok := waCompanionReg.DeviceProps_PlatformType_value[platform]; ok && platform != "" {
+		wastore.DeviceProps.PlatformType = waCompanionReg.DeviceProps_PlatformType(v).Enum()
+	}
 }

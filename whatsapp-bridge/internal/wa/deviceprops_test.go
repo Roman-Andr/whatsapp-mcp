@@ -3,6 +3,7 @@ package wa
 import (
 	"testing"
 
+	waCompanionReg "go.mau.fi/whatsmeow/proto/waCompanionReg"
 	wastore "go.mau.fi/whatsmeow/store"
 )
 
@@ -43,5 +44,18 @@ func TestDeviceNameSetsLinkedDeviceLabel(t *testing.T) {
 				t.Errorf("Os %q, want %q", got, c.want)
 			}
 		})
+	}
+}
+
+func TestDevicePlatformSetsLinkedDeviceIcon(t *testing.T) {
+	saved := wastore.DeviceProps.PlatformType
+	t.Cleanup(func() { wastore.DeviceProps.PlatformType = saved })
+	ApplyDevicePlatform("")
+	if wastore.DeviceProps.PlatformType != saved {
+		t.Fatal("an empty platform changed the props")
+	}
+	ApplyDevicePlatform("DESKTOP")
+	if got := wastore.DeviceProps.GetPlatformType(); got != waCompanionReg.DeviceProps_DESKTOP {
+		t.Errorf("platform %v", got)
 	}
 }

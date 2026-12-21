@@ -177,6 +177,7 @@ func (a *app) newClient() error {
 	if err := wa.ApplyDeviceProps(a.cfg.HistoryDays, a.cfg.DeviceName); err != nil {
 		return err
 	}
+	wa.ApplyDevicePlatform(a.cfg.DevicePlatform)
 	a.client = a.hooks.newClient(a.device, a.log)
 	return nil
 }

@@ -96,6 +96,7 @@ func TestLoadErrors(t *testing.T) {
 		{"negative burst", map[string]string{"WHATSAPP_SEND_BURST": "-1"}, `WHATSAPP_SEND_BURST must be a non-negative whole number, got "-1"`},
 		{"history days", map[string]string{"WHATSAPP_HISTORY_DAYS": "forever"}, `WHATSAPP_HISTORY_DAYS must be a non-negative whole number, got "forever"`},
 		{"device name too long", map[string]string{"WHATSAPP_DEVICE_NAME": strings.Repeat("x", MaxDeviceNameLen+1)}, "WHATSAPP_DEVICE_NAME is longer than 50 characters"},
+		{"device platform", map[string]string{"WHATSAPP_DEVICE_PLATFORM": "toaster"}, `WHATSAPP_DEVICE_PLATFORM "TOASTER" is not a known platform (chrome, firefox, safari, edge, desktop, ...)`},
 		{"allowlist entry", map[string]string{"WHATSAPP_SEND_ALLOWLIST": "John"}, `invalid send allowlist entry: "John": recipient "John" is neither a JID nor a phone number`},
 		{"allowlist file", map[string]string{"WHATSAPP_READ_ALLOWLIST_FILE": missing}, "failed to read read allowlist: open " + missing + ": no such file or directory"},
 		{"auto-download size", map[string]string{"WHATSAPP_AUTO_DOWNLOAD_MAX_MB": "lots"}, `invalid WHATSAPP_AUTO_DOWNLOAD_MAX_MB="lots": want a number of megabytes`},
@@ -204,12 +205,13 @@ func TestPairingAndCalls(t *testing.T) {
 	c := mustLoad(t, map[string]string{
 		"WHATSAPP_PAIR_PHONE":           " +79990000001 ",
 		"WHATSAPP_DEVICE_NAME":          "  Snow ops bridge ",
+		"WHATSAPP_DEVICE_PLATFORM":      " Desktop ",
 		"WHATSAPP_HISTORY_DAYS":         "3650",
 		"WHATSAPP_REJECT_CALLS":         "1",
 		"WHATSAPP_REJECT_CALLS_MESSAGE": " I can't take calls, please write. ",
 		"WHATSAPP_BRIDGE_ADDR":          "127.0.0.1:8081",
 	})
-	if c.PairPhone != "79990000001" || c.DeviceName != "Snow ops bridge" || c.HistoryDays != 3650 || c.Addr != "127.0.0.1:8081" {
+	if c.PairPhone != "79990000001" || c.DeviceName != "Snow ops bridge" || c.DevicePlatform != "DESKTOP" || c.HistoryDays != 3650 || c.Addr != "127.0.0.1:8081" {
 		t.Errorf("%+v", c)
 	}
 	if c.RejectCalls != (RejectCalls{Enabled: true, Message: "I can't take calls, please write."}) {
